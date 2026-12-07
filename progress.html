@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress Tracker</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1c1c1a;--mute:#6b6b66;--line:#e3e3df;--acc:#1f6f5c;--accbg:#e2f1ec;--warn:#b25b00;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#f1f1ee;--mute:#9a9a94;--line:#33332f;--acc:#4fc3a1;--accbg:#1d3a31;--warn:#e8a04a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;background:var(--bg);padding:12px 14px;border-bottom:1px solid var(--line);z-index:5;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}
+a.nav{color:var(--acc);text-decoration:none;font-size:14px;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px}
+main{padding:12px 14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--accbg);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mute)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal-head button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 12px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dow{font-size:11px;color:var(--mute)}
+.day{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;position:relative;padding:0}
+.day.plan{border-style:dashed}
+.day.logged{background:var(--acc);color:#fff;border-color:var(--acc)}
+.day.start{outline:2px solid var(--warn);outline-offset:1px}
+.day.today{font-weight:800;text-decoration:underline}
+.day.sel{box-shadow:0 0 0 2px var(--ink)}
+.day small{position:absolute;bottom:1px;left:0;right:0;font-size:8px;line-height:1}
+.legend{font-size:12px;color:var(--mute);margin-top:8px}
+.detail{font-size:14px}.detail .ex{margin:6px 0}.detail b{display:block}
+select,input{font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px}
+select{width:100%;margin-bottom:8px}
+svg{width:100%;height:auto;display:block}
+.sess{font-size:13px;color:var(--mute);margin-top:6px}
+.body-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.body-in input{width:100%;min-width:0}
+.body-in button{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:15px}
+.empty{color:var(--mute);font-size:14px}
+</style></head><body>
+<header><h1>Progress Tracker</h1><a class="nav" href="index.html">Log workout</a></header>
+<main>
+<div class="stats" id="stats"></div>
+<div class="card"><div class="cal-head"><button id="prev">&lsaquo;</button><b id="mlabel"></b><button id="next">&rsaquo;</button></div>
+<div class="grid" id="cal"></div>
+<div class="legend">Green = workout logged. Orange ring = the day we started. Dashed = planned training day (Sun to Thu).</div></div>
+<div class="card detail" id="detail"></div>
+<div class="card"><h2>Exercise progression</h2><select id="exsel"></select><div id="chart"></div><div class="sess" id="sess"></div></div>
+<div class="card"><h2>Body weight and waist</h2>
+<div class="body-in"><input id="bw" inputmode="decimal" placeholder="Weight (lb)"><input id="bwa" inputmode="decimal" placeholder="Waist (in)"><button id="bsave">Save</button></div>
+<div id="bchart"></div><div class="sess" id="blist"></div></div>
+</main>
+<script>
+var START="2026-12-06",KEY="workout-logs-v2",BKEY="body-log-v1";
+var NAMES={bench:"Bench press (guided barbell)",flatdb:"Flat dumbbell press",incdb:"Incline dumbbell press",ohp:"Dumbbell overhead press",sohp:"Dumbbell overhead press (seated)",fly:"Cable chest fly",lat:"Cable lateral raise",tri:"Overhead tricep extension",row1:"One-arm dumbbell row",hrow:"Heavy one-arm dumbbell row",pull:"Pull-up or pulldown",sap:"Straight-arm pulldown",incrow:"Incline dumbbell row",face:"Rope face pull",bay:"Bayesian curl",rdl:"Romanian deadlift",hip:"Barbell hip thrust",calf:"Standing calf raise",gob:"Goblet squat",crunch:"Cable crunch",incb:"Incline bench press (guided barbell)",rear:"Rear-delt fly",curl:"Cable curl",ham:"Hammer curl",kick:"Tricep kickback"};
+var DAYNAME={sun:"Push",mon:"Pull",tue:"Lower",wed:"Upper heavy",thu:"Shoulders and arms"};
+var SEED={"2026-12-06_sun_bench":[["114","6"],["114","6"],["114","6"],["104","6"]],"2026-12-06_sun_incdb":[["45","7"],["45","6"],["45","7"]],"2026-12-06_sun_ohp":[["25","7"],["25","8"],["25","8"]],"2026-12-06_sun_fly":[["50","9"],["50","10"],["50","10"]],"2026-12-06_sun_lat":[["25","12"],["30","10"],["30","10"]],"2026-12-06_sun_tri":[["50","8"],["50","10"],["50","8"]]};
+var logs={},body=[];
+function pad(n){return(n<10?"0":"")+n}
+function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var TODAY=ds(new Date());
+function load(){try{logs=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){logs={}}
+ for(var id in SEED){if(!logs[id]){var p=id.split("_");logs[id]={date:p[0],day:p[1],k:p[2],sets:SEED[id].map(function(x){return{w:x[0],r:x[1],ok:true}}),note:""}}}
+ try{body=JSON.parse(localStorage.getItem(BKEY)||"null")}catch(e){body=null}
+ if(!body||!body.length)body=[{date:"2026-12-06",w:198.3,waist:""}]}
+function filled(l){return l.sets.filter(function(s){return s.w||s.r})}
+var byDate={};
+function index(){byDate={};for(var id in logs){var l=logs[id];if(!filled(l).length)continue;(byDate[l.date]=byDate[l.date]||[]).push(l)}}
+function el(t,a,txt){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function dayKey(s){var p=s.split("-");return["sun","mon","tue","wed","thu","fri","sat"][new Date(+p[0],+p[1]-1,+p[2]).getDay()]}
+var view=new Date(+START.slice(0,4),+START.slice(5,7)-1,1),sel=START;
+function stats(){
+ var dates=Object.keys(byDate).sort(),sets=0;dates.forEach(function(d){byDate[d].forEach(function(l){sets+=filled(l).length})});
+ var wk=Math.max(1,Math.floor((new Date(TODAY)-new Date(START))/604800000)+1);
+ var st=document.getElementById("stats");st.textContent="";
+ [[dates.length,"days logged"],[sets,"sets logged"],[wk,"week"],[Math.floor((new Date(TODAY)-new Date(START))/86400000)+1,"days since start"]].forEach(function(x){var s=el("div",{class:"stat"});s.appendChild(el("b",null,String(x[0])));s.appendChild(el("span",null,x[1]));st.appendChild(s)})}
+function calendar(){
+ var c=document.getElementById("cal");c.textContent="";
+ document.getElementById("mlabel").textContent=view.toLocaleString(undefined,{month:"long",year:"numeric"});
+ ["S","M","T","W","T","F","S"].forEach(function(d){c.appendChild(el("div",{class:"dow"},d))});
+ var first=view.getDay(),n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+ for(var i=0;i<first;i++)c.appendChild(el("div"));
+ for(var d=1;d<=n;d++){(function(d){
+  var s=view.getFullYear()+"-"+pad(view.getMonth()+1)+"-"+pad(d),dk=dayKey(s),cls="day";
+  if(byDate[s])cls+=" logged";else if(dk!=="fri"&&dk!=="sat"&&s>=START)cls+=" plan";
+  if(s===START)cls+=" start";if(s===TODAY)cls+=" today";if(s===sel)cls+=" sel";
+  var b=el("button",{class:cls},String(d));if(s===START)b.appendChild(el("small",null,"START"));
+  b.addEventListener("click",function(){sel=s;calendar();detail()});c.appendChild(b)})(d)}}
+function detail(){
+ var d=document.getElementById("detail");d.textContent="";var dk=dayKey(sel);
+ d.appendChild(el("h2",null,sel+(sel===START?" (start day)":"")+(DAYNAME[dk]?" · "+DAYNAME[dk]:"")));
+ var ls=byDate[sel];
+ if(!ls){d.appendChild(el("div",{class:"empty"},sel>TODAY?"Upcoming.":(sel<START?"Before the plan started.":"Nothing logged for this day.")));return}
+ ls.forEach(function(l){var e=el("div",{class:"ex"});e.appendChild(el("b",null,NAMES[l.k]||l.k));
+  e.appendChild(el("span",null,filled(l).map(function(s){return(s.w||"?")+" x "+(s.r||"?")}).join(", ")+(l.note?" ("+l.note+")":"")));d.appendChild(e)})}
+function sessions(k){var out=[];Object.keys(byDate).sort().forEach(function(dt){byDate[dt].forEach(function(l){if(l.k===k){var f=filled(l),top=0;f.forEach(function(s){var w=parseFloat(s.w);if(w>top)top=w});out.push({date:dt,top:top,sets:f})}})});return out}
+function line(svgId,pts,unit){
+ var box=document.getElementById(svgId);box.textContent="";
+ if(pts.length<2){box.appendChild(el("div",{class:"empty"},pts.length?"One entry so far. The chart appears after your second session.":"No entries yet."));return}
+ var W=320,H=140,pl=34,pb=18,mn=Math.min.apply(null,pts.map(function(p){return p.v})),mx=Math.max.apply(null,pts.map(function(p){return p.v}));if(mx===mn){mx+=1;mn-=1}
+ var ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 "+W+" "+H);
+ function X(i){return pl+(W-pl-8)*i/(pts.length-1)}function Y(v){return 8+(H-pb-8)*(1-(v-mn)/(mx-mn))}
+ function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+ [mn,mx].forEach(function(v){var t=mk("text",{x:2,y:Y(v)+4,"font-size":10,fill:"currentColor",opacity:.6});t.textContent=(Math.round(v*10)/10)+"";s.appendChild(t);s.appendChild(mk("line",{x1:pl,x2:W-8,y1:Y(v),y2:Y(v),stroke:"currentColor",opacity:.12}))});
+ s.appendChild(mk("polyline",{points:pts.map(function(p,i){return X(i)+","+Y(p.v)}).join(" "),fill:"none",stroke:"#2f9e83","stroke-width":2.5}));
+ pts.forEach(function(p,i){s.appendChild(mk("circle",{cx:X(i),cy:Y(p.v),r:4,fill:"#2f9e83"}))});
+ var a=mk("text",{x:pl,y:H-3,"font-size":10,fill:"currentColor",opacity:.6});a.textContent=pts[0].d.slice(5);s.appendChild(a);
+ var b=mk("text",{x:W-8,y:H-3,"font-size":10,"text-anchor":"end",fill:"currentColor",opacity:.6});b.textContent=pts[pts.length-1].d.slice(5);s.appendChild(b);box.appendChild(s)}
+function progression(){
+ var sel2=document.getElementById("exsel"),k=sel2.value,ss=sessions(k);
+ line("chart",ss.map(function(x){return{d:x.date,v:x.top}}),"lb");
+ var t=document.getElementById("sess");t.textContent="";
+ if(!ss.length)t.textContent="No sessions logged yet.";
+ ss.slice().reverse().forEach(function(x){t.appendChild(el("div",null,x.date+": "+x.sets.map(function(s){return(s.w||"?")+"x"+(s.r||"?")}).join(", ")))})}
+function exlist(){
+ var s=document.getElementById("exsel"),keys={};
+ Object.keys(logs).forEach(function(id){if(filled(logs[id]).length)keys[logs[id].k]=1});
+ Object.keys(NAMES).forEach(function(k){keys[k]=keys[k]||0});
+ var logged=Object.keys(keys).filter(function(k){return keys[k]}),rest=Object.keys(keys).filter(function(k){return !keys[k]});
+ logged.concat(rest).forEach(function(k){s.appendChild(el("option",{value:k},(NAMES[k]||k)+(keys[k]?"":" (no data yet)")))});
+ s.addEventListener("change",progression)}
+function bodyView(){
+ body.sort(function(a,b){return a.date<b.date?-1:1});
+ line("bchart",body.filter(function(b){return b.w}).map(function(b){return{d:b.date,v:+b.w}}),"lb");
+ var t=document.getElementById("blist");t.textContent="";
+ body.slice().reverse().forEach(function(b){t.appendChild(el("div",null,b.date+": "+(b.w?b.w+" lb":"")+(b.waist?" · waist "+b.waist+" in":"")))})}
+function init(){load();index();exlist();stats();calendar();detail();progression();bodyView();
+ document.getElementById("prev").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);calendar()});
+ document.getElementById("next").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);calendar()});
+ document.getElementById("bsave").addEventListener("click",function(){
+  var w=document.getElementById("bw").value.trim(),wa=document.getElementById("bwa").value.trim();if(!w&&!wa)return;
+  var ex=body.filter(function(b){return b.date===TODAY})[0];if(ex){if(w)ex.w=+w;if(wa)ex.waist=+wa}else body.push({date:TODAY,w:w?+w:"",waist:wa?+wa:""});
+  try{localStorage.setItem(BKEY,JSON.stringify(body))}catch(e){}bodyView();document.getElementById("bw").value="";document.getElementById("bwa").value=""})}
+init();
+</script></body></html>
