@@ -4,8 +4,11 @@
   var KEY_ = "sb_publishable_yyl1iASMYJPF9Ro_cI__xg_IzS2lEMX"; // publishable key: safe in public code, data is protected by row level security
   var LOGS = "workout-logs-v2", BODY = "body-log-v1", SHADOW = "sync-shadow-v1";
   if (!window.supabase || !window.supabase.createClient) { return; }
-  var sb = window.supabase.createClient(URL_, KEY_, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-  var rawSet = Storage.prototype.setItem, session = null, busy = false, again = false, timer = null, pill = null, ov = null;
+  var CODE = "sync-code-v1";
+  var rawSet = Storage.prototype.setItem, session = null, busy = false, again = false, timer = null, pill = null, ov = null, sb = null;
+  function makeClient(code) {
+    return window.supabase.createClient(URL_, KEY_, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { headers: { "x-code": code } } });
+  }
 
   function rd(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function wr(k, v) { rawSet.call(localStorage, k, JSON.stringify(v)); }
@@ -41,30 +44,30 @@
     var p = document.createElement("div"); p.style.cssText = "font-size:13px;opacity:.75;margin-bottom:12px";
     var note = document.createElement("div"); note.style.cssText = "font-size:13px;margin:8px 0;min-height:16px"; note.textContent = msg || "";
     function btn(t, primary) { var b = document.createElement("button"); b.textContent = t; b.style.cssText = "width:100%;padding:11px;margin-top:8px;border-radius:10px;font-size:15px;font-weight:600;border:1px solid rgba(128,128,128,.5);background:" + (primary ? "#2e7d32;color:#fff;border-color:#2e7d32" : "transparent;color:inherit"); return b; }
-    function inp(type, ph, ac) { var i = document.createElement("input"); i.type = type; i.placeholder = ph; i.autocomplete = ac; i.style.cssText = "width:100%;box-sizing:border-box;padding:11px;margin-top:8px;border-radius:10px;font-size:16px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit"; return i; }
-    if (session) {
-      h.textContent = "Cloud sync is on"; p.textContent = "Signed in as " + session.user.email;
-      var so = btn("Sign out"), cl = btn("Close", true);
-      so.onclick = function () { sb.auth.signOut().then(function () { session = null; try { localStorage.removeItem(SHADOW); } catch (e) {} ov.remove(); setPill("Sync off", "Tap to sign in"); }); };
+    if (sb) {
+      h.textContent = "Cloud sync is on"; p.textContent = "This device is connected with your secret code.";
+      var so = btn("Disconnect this device"), cl = btn("Close", true);
+      so.onclick = function () { try { localStorage.removeItem(CODE); localStorage.removeItem(SHADOW); } catch (e) {} sb = null; ov.remove(); setPill("Sync off", "Tap to connect"); };
       cl.onclick = function () { ov.remove(); };
       box.append(h, p, note, cl, so);
     } else {
-      h.textContent = "Sync across devices"; p.textContent = "Sign in once per device and your logs stay up to date everywhere.";
-      var em = inp("email", "Email", "email"), pw = inp("password", "Password", "current-password");
-      var si = btn("Sign in", true), su = btn("Create account"), sk = btn("Not now (this device only)");
-      function go(kind) {
-        if (!em.value || !pw.value) { note.textContent = "Enter email and password."; return; }
-        note.textContent = "Working...";
-        var call = kind === "up" ? sb.auth.signUp({ email: em.value.trim(), password: pw.value }) : sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
-        call.then(function (r) {
-          if (r.error) { note.textContent = r.error.message; return; }
-          if (!r.data.session) { note.textContent = "Account created. Confirm it from the email we sent, then tap Sign in."; return; }
-          session = r.data.session; ov.remove(); syncNow(true);
+      h.textContent = "Sync across devices"; p.textContent = "Enter your secret code once on each device and your logs stay up to date everywhere.";
+      var ip = document.createElement("input"); ip.type = "text"; ip.placeholder = "xxxx-xxxx-xxxx"; ip.autocomplete = "off"; ip.autocapitalize = "none"; ip.spellcheck = false;
+      ip.style.cssText = "width:100%;box-sizing:border-box;padding:11px;margin-top:8px;border-radius:10px;font-size:16px;border:1px solid rgba(128,128,128,.5);background:transparent;color:inherit";
+      var go = btn("Connect", true), sk = btn("Not now (this device only)");
+      go.onclick = function () {
+        var c = ip.value.trim().toLowerCase(); if (!c) { note.textContent = "Enter the code."; return; }
+        note.textContent = "Checking...";
+        var t = makeClient(c);
+        t.rpc("code_ok").then(function (r) {
+          if (r.error) { note.textContent = "Could not reach the server: " + r.error.message; return; }
+          if (r.data !== true) { note.textContent = "That code is not right."; return; }
+          try { localStorage.setItem(CODE, c); } catch (e) {}
+          sb = t; ov.remove(); syncNow(true);
         }).catch(function (e) { note.textContent = "Network problem: " + e.message; });
-      }
-      si.onclick = function () { go("in"); }; su.onclick = function () { go("up"); };
-      sk.onclick = function () { try { sessionStorage.setItem("sync-skip", "1"); } catch (e) {} ov.remove(); setPill("Sync off", "Tap to sign in"); };
-      box.append(h, p, em, pw, note, si, su, sk);
+      };
+      sk.onclick = function () { try { sessionStorage.setItem("sync-skip", "1"); } catch (e) {} ov.remove(); setPill("Sync off", "Tap to connect"); };
+      box.append(h, p, ip, note, go, sk);
     }
     ov.appendChild(box); document.body.appendChild(ov);
   }
@@ -88,7 +91,7 @@
   }
 
   function syncNow(reloadOnChange) {
-    if (!session) return Promise.resolve();
+    if (!sb) return Promise.resolve();
     if (busy) { again = true; return Promise.resolve(); }
     busy = true; setPill("Syncing...");
     var shadow = rd(SHADOW, { logs: {}, body: {} });
@@ -115,8 +118,8 @@
       var upL = ml.push.map(function (id) { var l = ml.out[id]; return { id: id, date: l.date, day: l.day, k: l.k, sets: l.sets, note: l.note, alt: l.alt, updated_at: now }; });
       var upB = mb.push.map(function (d) { var b = mb.out[d]; return { date: d, weight: b.w === "" ? null : b.w, waist: b.waist === "" ? null : b.waist, updated_at: now }; });
       var jobs = [];
-      if (upL.length) jobs.push(sb.from("workout_logs").upsert(upL, { onConflict: "user_id,id" }));
-      if (upB.length) jobs.push(sb.from("body_log").upsert(upB, { onConflict: "user_id,date" }));
+      if (upL.length) jobs.push(sb.from("workout_logs").upsert(upL, { onConflict: "id" }));
+      if (upB.length) jobs.push(sb.from("body_log").upsert(upB, { onConflict: "date" }));
       return Promise.all(jobs).then(function (rs) {
         var failed = rs.some(function (r) { return r.error; });
         if (failed) throw rs.filter(function (r) { return r.error; })[0].error;
@@ -143,15 +146,13 @@
   };
 
   function start() {
-    sb.auth.getSession().then(function (r) {
-      session = r.data && r.data.session;
-      if (session) { syncNow(true); }
-      else {
-        setPill("Sync off", "Tap to sign in");
-        var skipped = false; try { skipped = sessionStorage.getItem("sync-skip"); } catch (e) {}
-        if (!skipped) openOverlay();
-      }
-    });
+    var c = null; try { c = localStorage.getItem(CODE); } catch (e) {}
+    if (c) { sb = makeClient(c); syncNow(true); }
+    else {
+      setPill("Sync off", "Tap to connect");
+      var skipped = false; try { skipped = sessionStorage.getItem("sync-skip"); } catch (e) {}
+      if (!skipped) openOverlay();
+    }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) syncNow(true); });
     window.addEventListener("online", function () { syncNow(false); });
   }
