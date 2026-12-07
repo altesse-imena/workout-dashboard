@@ -23,6 +23,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .txt{min-width:140px}
 .start{display:block;width:100%;max-width:340px;text-align:center;text-decoration:none;background:var(--acc);color:#fff;border-radius:16px;padding:16px;font-size:20px;font-weight:650}
 .start.done{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.sec{display:block;width:100%;max-width:340px;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px;font-size:16px;font-weight:600}
 .today{color:var(--mute);font-size:14px;text-align:center}
 </style></head><body>
 <header><h1>Fat Loss Program</h1>
@@ -34,6 +35,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 </div>
 <div class="today" id="today"></div>
 <a class="start" id="start" href="workout.html">Start</a>
+<a class="sec" href="progression.html">Progression</a>
 </main>
 <script>
 var START=new Date(2026,11,6,0,0,0),WEEKS=15,TOTAL=WEEKS*7*86400000,END=new Date(START.getTime()+TOTAL);
