@@ -22,7 +22,8 @@ main{padding:12px 14px;max-width:640px;margin:0 auto}
 .dow{font-size:11px;color:var(--mute)}
 .day{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;position:relative;padding:0}
 .day.plan{border-style:dashed}
-.day.logged{background:var(--acc);color:#fff;border-color:var(--acc)}
+.day.logged{background:var(--accbg);border-color:var(--acc)}
+.day.complete{background:var(--acc);color:#fff;border-color:var(--acc)}
 .day.start{outline:2px solid var(--warn);outline-offset:1px}
 .day.today{font-weight:800;text-decoration:underline}
 .day.sel{box-shadow:0 0 0 2px var(--ink)}
@@ -42,7 +43,7 @@ svg{width:100%;height:auto;display:block}
 <div class="stats" id="stats"></div>
 <div class="card"><div class="cal-head"><button id="prev">&lsaquo;</button><b id="mlabel"></b><button id="next">&rsaquo;</button></div>
 <div class="grid" id="cal"></div>
-<div class="legend">Green = workout logged. Orange ring = the day we started. Dashed = planned training day (Sun to Thu).</div></div>
+<div class="legend">Solid green with a check = workout completed. Light green = partly logged. Orange ring = the day we started. Dashed = planned training day (Sun to Thu).</div></div>
 <div class="card detail" id="detail"></div>
 <div class="card"><h2>Exercise progression</h2><select id="exsel"></select><div id="chart"></div><div class="sess" id="sess"></div></div>
 <div class="card"><h2>Body weight and waist</h2>
@@ -54,7 +55,10 @@ var START="2026-12-06",KEY="workout-logs-v2",BKEY="body-log-v1";
 var NAMES={bench:"Bench press (guided barbell)",flatdb:"Flat dumbbell press",incdb:"Incline dumbbell press",ohp:"Dumbbell overhead press",sohp:"Dumbbell overhead press (seated)",fly:"Cable chest fly",lat:"Cable lateral raise",tri:"Overhead tricep extension",row1:"One-arm dumbbell row",hrow:"Heavy one-arm dumbbell row",pull:"Pull-up or pulldown",sap:"Straight-arm pulldown",incrow:"Incline dumbbell row",face:"Rope face pull",bay:"Bayesian curl",rdl:"Romanian deadlift",hip:"Barbell hip thrust",calf:"Standing calf raise",gob:"Goblet squat",crunch:"Cable crunch",incb:"Incline bench press (guided barbell)",rear:"Rear-delt fly",curl:"Cable curl",ham:"Hammer curl",kick:"Tricep kickback"};
 var DAYNAME={sun:"Push",mon:"Pull",tue:"Lower",wed:"Upper heavy",thu:"Shoulders and arms"};
 var SEED={"2026-12-06_sun_bench":[["114","6"],["114","6"],["114","6"],["104","6"]],"2026-12-06_sun_incdb":[["45","7"],["45","6"],["45","7"]],"2026-12-06_sun_ohp":[["25","7"],["25","8"],["25","8"]],"2026-12-06_sun_fly":[["50","9"],["50","10"],["50","10"]],"2026-12-06_sun_lat":[["25","12"],["30","10"],["30","10"]],"2026-12-06_sun_tri":[["50","8"],["50","10"],["50","8"]]};
+var REQ={sun:["bench","incdb","ohp","fly","lat","tri"],mon:["row1","pull","sap","incrow","face","bay"],tue:["rdl","hip","calf","crunch"],wed:["incb","hrow","flatdb","sap","face"],thu:["sohp","lat","rear","curl","ham","tri","kick"]};
 var logs={},body=[];
+function isComplete(dt){var dk=dayKey(dt),req=REQ[dk];if(!req)return false;
+ return req.every(function(k){var l=(byDate[dt]||[]).filter(function(x){return x.k===k})[0];if(!l)return false;var f=filled(l);return f.length>0&&f.every(function(x){return x.ok})})}
 function pad(n){return(n<10?"0":"")+n}
 function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 var TODAY=ds(new Date());
@@ -81,13 +85,13 @@ function calendar(){
  for(var i=0;i<first;i++)c.appendChild(el("div"));
  for(var d=1;d<=n;d++){(function(d){
   var s=view.getFullYear()+"-"+pad(view.getMonth()+1)+"-"+pad(d),dk=dayKey(s),cls="day";
-  if(byDate[s])cls+=" logged";else if(dk!=="fri"&&dk!=="sat"&&s>=START)cls+=" plan";
+  if(byDate[s])cls+=isComplete(s)?" complete":" logged";else if(dk!=="fri"&&dk!=="sat"&&s>=START)cls+=" plan";
   if(s===START)cls+=" start";if(s===TODAY)cls+=" today";if(s===sel)cls+=" sel";
-  var b=el("button",{class:cls},String(d));if(s===START)b.appendChild(el("small",null,"START"));
+  var b=el("button",{class:cls},String(d));if(s===START)b.appendChild(el("small",null,"START"+(byDate[s]&&isComplete(s)?" \u2713":"")));else if(byDate[s]&&isComplete(s))b.appendChild(el("small",null,"\u2713"));
   b.addEventListener("click",function(){sel=s;calendar();detail()});c.appendChild(b)})(d)}}
 function detail(){
  var d=document.getElementById("detail");d.textContent="";var dk=dayKey(sel);
- d.appendChild(el("h2",null,sel+(sel===START?" (start day)":"")+(DAYNAME[dk]?" · "+DAYNAME[dk]:"")));
+ d.appendChild(el("h2",null,sel+(sel===START?" (start day)":"")+(DAYNAME[dk]?" · "+DAYNAME[dk]:"")+(byDate[sel]&&isComplete(sel)?" · Completed \u2713":"")));
  var ls=byDate[sel];
  if(!ls){d.appendChild(el("div",{class:"empty"},sel>TODAY?"Upcoming.":(sel<START?"Before the plan started.":"Nothing logged for this day.")));return}
  ls.forEach(function(l){var e=el("div",{class:"ex"});e.appendChild(el("b",null,NAMES[l.k]||l.k));
