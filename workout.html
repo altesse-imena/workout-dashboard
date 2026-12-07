@@ -128,6 +128,7 @@ function init(){load();var de=document.getElementById("date");de.value=S.date;
  document.getElementById("copy").addEventListener("click",function(){var out=[];for(var id in logs){var l=logs[id];if(l.sets.some(function(s){return s.w||s.r}))out.push(id+": "+l.sets.filter(function(s){return s.w||s.r}).map(function(s){return(s.w||"?")+"x"+(s.r||"?")}).join(", ")+(l.note?" ("+l.note+")":""))}
   var txt=out.sort().join("\n"),st=document.getElementById("status");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){st.textContent="log copied"}).catch(function(){window.prompt?0:0;st.textContent="copy blocked: long-press to select";var ta=h("textarea",{class:"note",rows:"8"});ta.value=txt;document.getElementById("main").prepend(ta)})});
+ var qd=(location.search.match(/[?&]date=(\d{4}-\d{2}-\d{2})/)||[])[1];if(qd){S.date=qd;de.value=qd}
  var d0=dayOf(S.date);S.day=PLAN[d0]?d0:null;save();render()}
 init();
 </script></body></html>
