@@ -90,10 +90,7 @@ svg{width:100%;height:auto;display:block;color:var(--ink)}
  </div>
 </div>
 <div class="card" id="detail"></div>
-<div class="card"><h2>Exercise progression</h2>
- <select id="exsel"></select>
- <div class="seg" id="seg"><button data-m="top" class="on">Top weight</button><button data-m="vol">Volume</button></div>
- <div class="kpis" id="kpis"></div><div id="chart"></div><div class="hist" id="sess"></div></div>
+<a class="card" href="progression.html" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit"><span><b style="display:block">Progression</b><span style="color:var(--mute);font-size:13px">By exercise or muscle group, with photos</span></span><span style="color:var(--acc);font-size:22px">&rsaquo;</span></a>
 <div class="card"><h2>Body weight and waist</h2>
  <div class="body-in"><input id="bw" inputmode="decimal" placeholder="Weight (lb)"><input id="bwa" inputmode="decimal" placeholder="Waist (in)"><button id="bsave">Save</button></div>
  <div class="kpis" id="bkpis"></div><div id="bchart"></div><div class="hist" id="blist"></div></div>
@@ -208,7 +205,7 @@ function bodyView(){
   kpis("bkpis",[[l+" lb","latest"],[pts.length<2?"\u2013":(l-f>0?"+":"")+(Math.round((l-f)*10)/10)+" lb","change"],[w.length?w[w.length-1].waist+" in":"–","waist"]])}
  var t=document.getElementById("blist");t.textContent="";
  body.slice().reverse().forEach(function(b){var r=el("div");r.appendChild(el("span",null,b.date));r.appendChild(el("span",null,(b.w?b.w+" lb":"")+(b.waist?"  ·  waist "+b.waist+" in":"")));t.appendChild(r)})}
-function init(){load();index();exlist();summary();calendar();detail();progression();bodyView();
+function init(){load();index();summary();calendar();detail();bodyView();
  document.getElementById("prev").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);calendar()});
  document.getElementById("next").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);calendar()});
  document.getElementById("tod").addEventListener("click",function(){view=pd(TODAY);view.setDate(1);sel=TODAY;calendar();detail()});

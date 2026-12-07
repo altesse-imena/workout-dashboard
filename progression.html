@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Progression</title>
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#1a1a18;--mute:#6f6f69;--line:#e6e6e1;--acc:#1f6f5c;--acc2:#35b595;--accbg:#e3f2ed;--shadow:0 1px 2px rgba(0,0,0,.05);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1c1c1a;--ink:#f1f1ee;--mute:#9a9a94;--line:#2e2e2b;--acc:#4fc3a1;--acc2:#2f9e83;--accbg:#1b362d;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+.back{color:var(--ink);text-decoration:none;font-size:15px}
+header h1{font-size:17px;margin:0;position:absolute;left:50%;transform:translateX(-50%)}
+.pill{color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px}
+main{max-width:560px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;font-weight:650}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:10px;border:1px solid var(--line)}
+.seg button{flex:1;border:none;background:transparent;color:var(--mute);font-size:14px;font-weight:600;padding:8px;border-radius:8px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip small{opacity:.7;margin-left:4px}
+select{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px}
+.imgs{display:flex;gap:6px;margin-bottom:10px}
+.imgs img{flex:1;min-width:0;width:50%;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.title{font-size:19px;font-weight:700;margin:0 0 2px}.sub{color:var(--mute);font-size:13px;margin-bottom:10px}
+.kpis{display:flex;gap:8px;margin:8px 0}
+.kpi{flex:1;background:var(--bg);border-radius:12px;padding:8px 10px}
+.kpi b{display:block;font-size:16px}.kpi span{font-size:11px;color:var(--mute)}
+.up{color:var(--acc)}
+svg{width:100%;height:auto;display:block;color:var(--ink)}
+.hist{font-size:13px;color:var(--mute);margin-top:8px;display:grid;gap:4px}
+.hist div{display:flex;justify-content:space-between;gap:8px}.hist div span:last-child{color:var(--ink);text-align:right}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+.ex{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.ex img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.ex .nm{font-weight:650;font-size:15px}.ex .meta{font-size:12.5px;color:var(--mute);margin-top:1px}
+.ex .spark{margin-top:4px}
+.ex-card{padding:12px;cursor:pointer}
+.more{margin-top:10px;font-size:13px;color:var(--mute)}
+.lnk{display:block;margin-top:6px;color:var(--acc);font-size:13px;font-weight:650;text-decoration:none}
+</style></head><body>
+<header><a class="back" href="progress.html">&lsaquo; Calendar</a><h1>Progression</h1><a class="pill" href="workout.html">Log workout</a></header>
+<main>
+<div class="card">
+ <div class="seg" id="view"><button data-v="ex" class="on">Exercise</button><button data-v="grp">Muscle group</button></div>
+ <div id="picker"></div>
+</div>
+<div class="seg" id="mseg"><button data-m="top" class="on">Top weight</button><button data-m="vol">Volume</button></div>
+<div id="out"></div>
+</main>
+<script>
+var IMG={"bench":{"n":"Barbell Bench Press - Medium Grip","i":["Barbell_Bench_Press_-_Medium_Grip/0.jpg","Barbell_Bench_Press_-_Medium_Grip/1.jpg"]},"flatdb":{"n":"Dumbbell Bench Press","i":["Dumbbell_Bench_Press/0.jpg","Dumbbell_Bench_Press/1.jpg"]},"incdb":{"n":"Incline Dumbbell Press","i":["Incline_Dumbbell_Press/0.jpg","Incline_Dumbbell_Press/1.jpg"]},"ohp":{"n":"Dumbbell Shoulder Press","i":["Dumbbell_Shoulder_Press/0.jpg","Dumbbell_Shoulder_Press/1.jpg"]},"sohp":{"n":"Seated Dumbbell Press","i":["Seated_Dumbbell_Press/0.jpg","Seated_Dumbbell_Press/1.jpg"]},"fly":{"n":"Cable Crossover","i":["Cable_Crossover/0.jpg","Cable_Crossover/1.jpg"]},"lat":{"n":"Cable Seated Lateral Raise","i":["Cable_Seated_Lateral_Raise/0.jpg","Cable_Seated_Lateral_Raise/1.jpg"]},"tri":{"n":"Triceps Overhead Extension with Rope","i":["Triceps_Overhead_Extension_with_Rope/0.jpg","Triceps_Overhead_Extension_with_Rope/1.jpg"]},"row1":{"n":"One-Arm Dumbbell Row","i":["One-Arm_Dumbbell_Row/0.jpg","One-Arm_Dumbbell_Row/1.jpg"]},"hrow":{"n":"One-Arm Dumbbell Row","i":["One-Arm_Dumbbell_Row/0.jpg","One-Arm_Dumbbell_Row/1.jpg"]},"pull":{"n":"Pullups","i":["Pullups/0.jpg","Pullups/1.jpg"]},"sap":{"n":"Straight-Arm Pulldown","i":["Straight-Arm_Pulldown/0.jpg","Straight-Arm_Pulldown/1.jpg"]},"incrow":{"n":"Dumbbell Incline Row","i":["Dumbbell_Incline_Row/0.jpg","Dumbbell_Incline_Row/1.jpg"]},"face":{"n":"Face Pull","i":["Face_Pull/0.jpg","Face_Pull/1.jpg"]},"bay":{"n":"Standing One-Arm Cable Curl","i":["Standing_One-Arm_Cable_Curl/0.jpg","Standing_One-Arm_Cable_Curl/1.jpg"]},"rdl":{"n":"Romanian Deadlift","i":["Romanian_Deadlift/0.jpg","Romanian_Deadlift/1.jpg"]},"hip":{"n":"Barbell Hip Thrust","i":["Barbell_Hip_Thrust/0.jpg","Barbell_Hip_Thrust/1.jpg"]},"calf":{"n":"Standing Calf Raises","i":["Standing_Calf_Raises/0.jpg","Standing_Calf_Raises/1.jpg"]},"gob":{"n":"Goblet Squat","i":["Goblet_Squat/0.jpg","Goblet_Squat/1.jpg"]},"crunch":{"n":"Cable Crunch","i":["Cable_Crunch/0.jpg","Cable_Crunch/1.jpg"]},"incb":{"n":"Barbell Incline Bench Press - Medium Grip","i":["Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg","Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg"]},"rear":{"n":"Reverse Flyes","i":["Reverse_Flyes/0.jpg","Reverse_Flyes/1.jpg"]},"curl":{"n":"Standing Biceps Cable Curl","i":["Standing_Biceps_Cable_Curl/0.jpg","Standing_Biceps_Cable_Curl/1.jpg"]},"ham":{"n":"Hammer Curls","i":["Hammer_Curls/0.jpg","Hammer_Curls/1.jpg"]},"kick":{"n":"Tricep Dumbbell Kickback","i":["Tricep_Dumbbell_Kickback/0.jpg","Tricep_Dumbbell_Kickback/1.jpg"]}};
+var NAMES={bench:"Bench press (guided barbell)",flatdb:"Flat dumbbell press",incdb:"Incline dumbbell press",ohp:"Dumbbell overhead press",sohp:"Dumbbell overhead press (seated)",fly:"Cable chest fly",lat:"Cable lateral raise",tri:"Overhead tricep extension",row1:"One-arm dumbbell row",hrow:"Heavy one-arm dumbbell row",pull:"Pull-up or pulldown",sap:"Straight-arm pulldown",incrow:"Incline dumbbell row",face:"Rope face pull",bay:"Bayesian curl",rdl:"Romanian deadlift",hip:"Barbell hip thrust",calf:"Standing calf raise",gob:"Goblet squat",crunch:"Cable crunch",incb:"Incline bench press (guided barbell)",rear:"Rear-delt fly",curl:"Cable curl",ham:"Hammer curl",kick:"Tricep kickback"};
+var GROUPS={"Chest":["bench","flatdb","incdb","incb","fly"],"Shoulders":["ohp","sohp","lat","rear","face"],"Back":["row1","hrow","pull","sap","incrow","face"],"Triceps":["tri","kick"],"Biceps":["bay","curl","ham"],"Legs and glutes":["rdl","hip","calf","gob"],"Core":["crunch"]};
+var MUSCLE={bench:"chest",flatdb:"chest",incdb:"upper chest",incb:"upper chest",fly:"chest",ohp:"shoulders",sohp:"shoulders",lat:"side delts",rear:"rear delts",face:"rear delts, upper back",row1:"lats",hrow:"lats",pull:"lats",sap:"lats",incrow:"upper back",tri:"triceps",kick:"triceps",bay:"biceps",curl:"biceps",ham:"biceps, forearms",rdl:"hamstrings, glutes",hip:"glutes",calf:"calves",gob:"quads, glutes",crunch:"abs"};
+var SEED={"2026-12-06_sun_bench":[["114","6"],["114","6"],["114","6"],["104","6"]],"2026-12-06_sun_incdb":[["45","7"],["45","6"],["45","7"]],"2026-12-06_sun_ohp":[["25","7"],["25","8"],["25","8"]],"2026-12-06_sun_fly":[["50","9"],["50","10"],["50","10"]],"2026-12-06_sun_lat":[["25","12"],["30","10"],["30","10"]],"2026-12-06_sun_tri":[["50","8"],["50","10"],["50","8"]]};
+var KEY="workout-logs-v2",logs={},byKey={},mode="top",view="ex",curEx="bench",curGrp="Chest";
+function el(t,a,txt){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function filled(l){return l.sets.filter(function(s){return s.w||s.r})}
+function load(){try{logs=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){logs={}}
+ for(var id in SEED){if(!logs[id]){var p=id.split("_");logs[id]={date:p[0],day:p[1],k:p[2],sets:SEED[id].map(function(x){return{w:x[0],r:x[1],ok:true}}),note:""}}}
+ byKey={};Object.keys(logs).forEach(function(id){var l=logs[id];if(!filled(l).length)return;(byKey[l.k]=byKey[l.k]||[]).push(l)})}
+function sessions(k){var out={};(byKey[k]||[]).forEach(function(l){
+  var o=out[l.date]=out[l.date]||{date:l.date,top:0,vol:0,best:"",bestR:0,sets:[]};
+  filled(l).forEach(function(s){var w=parseFloat(s.w)||0,r=parseFloat(s.r)||0;o.sets.push(s);o.vol+=w*r;if(w>o.top||(w===o.top&&r>o.bestR)){o.top=w;o.bestR=r;o.best=w+" × "+r}})});
+ return Object.keys(out).sort().map(function(d){return out[d]})}
+function line(box,pts,fmt,small){
+ box.textContent="";
+ if(pts.length<2){box.appendChild(el("div",{class:"empty"},pts.length?(small?"One session so far":"One session so far. The chart appears after the second."):"No sessions yet."));return}
+ var W=340,H=small?64:176,pl=small?6:40,pr=small?6:12,pt=small?8:14,pb=small?6:24,vs=pts.map(function(p){return p.v}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),pd=(mx-mn)*.18||1;mn-=pd;mx+=pd;
+ var ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 "+W+" "+H);
+ function mk(t,a,txt){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+ function X(i){return pl+(W-pl-pr)*i/(pts.length-1)}function Y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))}
+ if(!small)for(var g=0;g<4;g++){var v=mn+(mx-mn)*g/3;s.appendChild(mk("line",{x1:pl,x2:W-pr,y1:Y(v),y2:Y(v),stroke:"currentColor","stroke-opacity":.1}));s.appendChild(mk("text",{x:pl-6,y:Y(v)+3.5,"font-size":10,"text-anchor":"end",fill:"currentColor","fill-opacity":.55},fmt(v)))}
+ var a=pts.map(function(p,i){return X(i)+","+Y(p.v)}).join(" ");
+ s.appendChild(mk("polygon",{points:X(0)+","+(H-pb)+" "+a+" "+X(pts.length-1)+","+(H-pb),fill:"#2f9e83","fill-opacity":.12}));
+ s.appendChild(mk("polyline",{points:a,fill:"none",stroke:"#2f9e83","stroke-width":small?2:2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+ pts.forEach(function(p,i){s.appendChild(mk("circle",{cx:X(i),cy:Y(p.v),r:small?2.5:(i===pts.length-1?5:3.5),fill:"#2f9e83",stroke:"var(--card)","stroke-width":small?1:2}))});
+ if(!small){var last=pts[pts.length-1];s.appendChild(mk("text",{x:Math.min(X(pts.length-1),W-pr-14),y:Y(last.v)-10,"font-size":11,"font-weight":700,"text-anchor":"middle",fill:"currentColor"},fmt(last.v)));
+  var st=Math.max(1,Math.ceil(pts.length/5));pts.forEach(function(p,i){if(i%st===0||i===pts.length-1)s.appendChild(mk("text",{x:X(i),y:H-6,"font-size":10,"text-anchor":i===0?"start":(i===pts.length-1?"end":"middle"),fill:"currentColor","fill-opacity":.55},p.d.slice(5)))})}
+ box.appendChild(s)}
+function key(){return mode==="top"?"top":"vol"}
+function fmtv(v){return Math.round(v).toLocaleString()}
+function kpiRow(items){var r=el("div",{class:"kpis"});items.forEach(function(x){var e=el("div",{class:"kpi"});var b=el("b",null,x[0]);if(x[2])b.className="up";e.appendChild(b);e.appendChild(el("span",null,x[1]));r.appendChild(e)});return r}
+function change(ss){if(ss.length<2)return["–",false];var d=ss[ss.length-1][key()]-ss[0][key()];return[(d>0?"+":"")+Math.round(d)+(mode==="top"?" lb":""),d>0]}
+function best(ss){return ss.slice().sort(function(a,b){return b.top-a.top||b.bestR-a.bestR})[0]}
+function images(k,cls){var m=IMG[k],w=el("div",{class:cls||"imgs"});if(m)m.i.forEach(function(p){w.appendChild(el("img",{src:"img/"+p,alt:m.n,loading:"lazy"}))});return w}
+function histTable(ss){var h=el("div",{class:"hist"});ss.slice().reverse().forEach(function(x){var r=el("div");r.appendChild(el("span",null,x.date));r.appendChild(el("span",null,x.sets.map(function(s){return(s.w||"?")+"×"+(s.r||"?")}).join("  ")));h.appendChild(r)});return h}
+function renderEx(out){
+ var k=curEx,ss=sessions(k),c=el("div",{class:"card"});
+ c.appendChild(images(k));c.appendChild(el("div",{class:"title"},NAMES[k]));c.appendChild(el("div",{class:"sub"},(MUSCLE[k]||"")+(ss.length?" · "+ss.length+" session"+(ss.length>1?"s":""):" · not logged yet")));
+ if(ss.length){var ch=change(ss),b=best(ss);c.appendChild(kpiRow([[b.best,"best set"],[ch[0],"change",ch[1]],[String(ss.length),"sessions"]]))}
+ var box=el("div");line(box,ss.map(function(x){return{d:x.date,v:x[key()]}}),fmtv);c.appendChild(box);
+ if(ss.length)c.appendChild(histTable(ss));else c.appendChild(el("div",{class:"empty"},"Log this exercise from the workout page and it shows up here."));
+ out.appendChild(c)}
+function renderGrp(out){
+ var g=curGrp,keys=GROUPS[g],done=keys.filter(function(k){return (byKey[k]||[]).length}),todo=keys.filter(function(k){return !(byKey[k]||[]).length});
+ var tot={};var sets=0,vol=0;done.forEach(function(k){sessions(k).forEach(function(s){tot[s.date]=(tot[s.date]||0)+s.vol;vol+=s.vol;sets+=s.sets.length})});
+ var c=el("div",{class:"card"});c.appendChild(el("div",{class:"title"},g));c.appendChild(el("div",{class:"sub"},done.length+" of "+keys.length+" exercises logged"));
+ c.appendChild(kpiRow([[String(sets),"sets logged"],[fmtv(vol)+" lb","total volume"],[String(Object.keys(tot).length),"days trained"]]));
+ var days=Object.keys(tot).sort(),box=el("div");c.appendChild(el("div",{class:"sub"},"Total volume per day"));line(box,days.map(function(d){return{d:d,v:tot[d]}}),fmtv);c.appendChild(box);out.appendChild(c);
+ done.forEach(function(k){var ss=sessions(k),ch=change(ss),b=best(ss),m=IMG[k];
+  var card=el("div",{class:"card ex-card"}),row=el("div",{class:"ex"});
+  row.appendChild(m?el("img",{src:"img/"+m.i[0],alt:m.n,loading:"lazy"}):el("div"));
+  var r=el("div");r.appendChild(el("div",{class:"nm"},NAMES[k]));
+  r.appendChild(el("div",{class:"meta"},"Best "+b.best+" · "+(mode==="top"?"change ":"volume change ")+ch[0]+" · "+ss.length+" session"+(ss.length>1?"s":"")));
+  var sp=el("div",{class:"spark"});line(sp,ss.map(function(x){return{d:x.date,v:x[key()]}}),fmtv,true);r.appendChild(sp);row.appendChild(r);card.appendChild(row);
+  card.addEventListener("click",function(){view="ex";curEx=k;sync();draw()});out.appendChild(card)});
+ if(todo.length)out.appendChild(el("div",{class:"more"},"Not logged yet: "+todo.map(function(k){return NAMES[k]}).join(", ")))}
+function picker(){
+ var p=document.getElementById("picker");p.textContent="";
+ if(view==="ex"){var s=el("select");
+  var all=Object.keys(NAMES),lg=all.filter(function(k){return byKey[k]}),nl=all.filter(function(k){return !byKey[k]});
+  function grp(label,arr){var o=el("optgroup",{label:label});arr.forEach(function(k){var op=el("option",{value:k},NAMES[k]);if(k===curEx)op.selected=true;o.appendChild(op)});if(arr.length)s.appendChild(o)}
+  grp("Logged",lg);grp("Not logged yet",nl);s.addEventListener("change",function(){curEx=s.value;sync();draw()});p.appendChild(s)}
+ else{var w=el("div",{class:"chips"});Object.keys(GROUPS).forEach(function(g){var n=GROUPS[g].filter(function(k){return byKey[k]}).length;
+  var b=el("button",{class:"chip"+(g===curGrp?" on":"")},g);b.appendChild(el("small",null,n+"/"+GROUPS[g].length));b.addEventListener("click",function(){curGrp=g;sync();draw()});w.appendChild(b)});p.appendChild(w)}}
+function draw(){picker();var out=document.getElementById("out");out.textContent="";if(view==="ex")renderEx(out);else renderGrp(out)}
+function sync(){try{history.replaceState(null,"","#"+(view==="ex"?"ex-"+curEx:"grp-"+encodeURIComponent(curGrp)))}catch(e){}}
+function fromHash(){var h=location.hash.slice(1);if(h.indexOf("ex-")===0&&NAMES[h.slice(3)]){view="ex";curEx=h.slice(3)}else if(h.indexOf("grp-")===0&&GROUPS[decodeURIComponent(h.slice(4))]){view="grp";curGrp=decodeURIComponent(h.slice(4))}}
+function init(){load();fromHash();
+ var v=document.getElementById("view");[].forEach.call(v.children,function(b){b.className=b.getAttribute("data-v")===view?"on":""});
+ v.addEventListener("click",function(e){var x=e.target.getAttribute("data-v");if(!x)return;view=x;[].forEach.call(v.children,function(b){b.className=b.getAttribute("data-v")===x?"on":""});sync();draw()});
+ document.getElementById("mseg").addEventListener("click",function(e){var m=e.target.getAttribute("data-m");if(!m)return;mode=m;[].forEach.call(this.children,function(b){b.className=b.getAttribute("data-m")===m?"on":""});draw()});
+ draw()}
+init();
+</script></body></html>
