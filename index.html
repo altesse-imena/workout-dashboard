@@ -50,12 +50,9 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <script>
 var START=new Date(2026,11,6,0,0,0),WEEKS=15,TOTAL=WEEKS*7*86400000,END=new Date(START.getTime()+TOTAL);
 var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],PLANTXT={0:"Push",1:"Pull",2:"Short lower day and core",3:"Upper heavy",4:"Shoulders and arms",5:"Easy run (no lifting)",6:"Rest day"};
-var now=new Date(),p=Math.max(0,Math.min(1,(now-START)/TOTAL)),pc=Math.round(p*100);
-document.getElementById("pct").innerHTML=pc+"<small>%</small>";
+var now=new Date();
 var wk=Math.min(WEEKS,Math.max(1,Math.floor((now-START)/604800000)+1));
 document.getElementById("meta").textContent="Week "+wk+" of "+WEEKS+" · ends "+END.toLocaleDateString(undefined,{month:"short",day:"numeric"});
-var bar=document.getElementById("bar");bar.setAttribute("aria-valuenow",pc);
-requestAnimationFrame(function(){requestAnimationFrame(function(){document.getElementById("fill").style.height=Math.max(p*100,1.5)+"%"})});
 var d=now.getDay();document.getElementById("today").textContent=DAYS[d]+": "+PLANTXT[d];
 function pad(n){return(n<10?"0":"")+n}
 var TD=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
@@ -67,6 +64,21 @@ for(var sid in SEED){if(!logs[sid]){var sp=sid.split("_");logs[sid]={date:sp[0],
 function doneEx(k){var id=TD+"_"+DK[d]+"_"+k,l=logs[id];
  if(!l){return SEED[id]?true:false}
  var f=l.sets.filter(function(x){return x.w||x.r});return f.length>0&&f.every(function(x){return x.ok})}
+
+/* progress = finished workout days out of the 75 lifting days (5 a week for 15 weeks) */
+(function(){
+ var byDate={};
+ Object.keys(logs).forEach(function(id){var l=logs[id];if(!l||!l.date)return;var f=l.sets.filter(function(x){return x.w||x.r});
+  if(f.length&&f.every(function(x){return x.ok})){(byDate[l.date]=byDate[l.date]||{})[l.k]=1}});
+ var done=0,TOTALD=WEEKS*5;
+ Object.keys(byDate).forEach(function(dt){var q=dt.split("-"),dd=new Date(+q[0],+q[1]-1,+q[2]),r=REQ[dd.getDay()];
+  if(r&&dd>=new Date(START.getFullYear(),START.getMonth(),START.getDate())&&r.every(function(k){return byDate[dt][k]}))done++});
+ var p=Math.min(1,done/TOTALD),pc=Math.round(p*100);
+ document.getElementById("pct").innerHTML=pc+"<small>%</small>";
+ document.getElementById("bar").setAttribute("aria-valuenow",pc);
+ var sub=document.getElementById("meta");sub.textContent=sub.textContent+" · "+done+" of "+TOTALD+" workouts done";
+ requestAnimationFrame(function(){requestAnimationFrame(function(){document.getElementById("fill").style.height=(done?Math.max(p*100,1.5):0)+"%"})});
+})();
 var req=REQ[d];
 if(req&&req.every(doneEx)){var b=document.getElementById("start");b.textContent="\u2713 Completed";b.className="start done";document.getElementById("today").textContent=DAYS[d]+": "+PLANTXT[d]+" done. Tap to see today's work."}
 (function(){
