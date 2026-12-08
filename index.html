@@ -56,7 +56,7 @@ document.getElementById("meta").textContent="Week "+wk+" of "+WEEKS+" · ends "+
 var d=now.getDay();document.getElementById("today").textContent=DAYS[d]+": "+PLANTXT[d];
 function pad(n){return(n<10?"0":"")+n}
 var TD=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
-var REQ={0:["bench","incdb","ohp","fly","lat","tri"],1:["row1","pull","sap","incrow","face","bay"],3:["incb","hrow","flatdb","sap","face"],4:["sohp","lat","rear","curl","ham","tri","kick"]};
+var REQ={0:["bench","incdb","ohp","fly","lat","tri"],1:["row1","pull","sap","incrow","face","bay"],3:["incb","hrow","flatdb","sap","face","crunch"],4:["sohp","lat","rear","curl","ham","tri","kick"]};
 var SEED={"2026-12-06_sun_bench":[["114","6"],["114","6"],["114","6"],["104","6"]],"2026-12-06_sun_incdb":[["45","7"],["45","6"],["45","7"]],"2026-12-06_sun_ohp":[["25","7"],["25","8"],["25","8"]],"2026-12-06_sun_fly":[["50","9"],["50","10"],["50","10"]],"2026-12-06_sun_lat":[["25","12"],["30","10"],["30","10"]],"2026-12-06_sun_tri":[["50","8"],["50","10"],["50","8"]]};
 var DK=["sun","mon","tue","wed","thu","fri","sat"],logs={};
 try{logs=JSON.parse(localStorage.getItem("workout-logs-v2")||"{}")}catch(e){}

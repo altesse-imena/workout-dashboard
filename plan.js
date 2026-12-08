@@ -18,7 +18,8 @@ wed:{label:"Wed Upper Heavy",ex:[
 {k:"hrow",name:"Heavy one-arm dumbbell row",sets:3,tgt:"3 x 6-8 each @ 45",last:"No history yet"},
 {k:"flatdb",name:"Flat dumbbell press",sets:3,tgt:"3 x 8-10 each @ 50",last:"No history yet"},
 {k:"sap",name:"Straight-arm cable pulldown",sets:3,tgt:"3 x 10-12 @ 90 (check this station)",last:"70x10, 90x11, 100x4 (Nov 14)"},
-{k:"face",name:"Rope face pull",sets:2,tgt:"2 x 12-15 @ 30 to 40",last:"No history yet"}]},
+{k:"face",name:"Rope face pull",sets:2,tgt:"2 x 12-15 @ 30 to 40",last:"No history yet"},
+{k:"crunch",name:"Cable crunch",sets:3,tgt:"3 x 10-15 @ RPE 8 (log the weight)",last:"Weight not logged"}]},
 thu:{label:"Thu Shoulders Arms",ex:[
 {k:"sohp",name:"Dumbbell overhead press (seated)",sets:3,tgt:"3 x 8-10 each @ 25 (30 once you get 8, 8, 8)",last:"25x7, 25x8, 25x8 (Dec 6)"},
 {k:"lat",name:"Cable lateral raise",sets:4,tgt:"4 x 12-15 @ 30",last:"25x12, 30x10, 30x10 (Dec 6)"},
