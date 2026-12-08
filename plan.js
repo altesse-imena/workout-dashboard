@@ -8,7 +8,7 @@ sun:{label:"Sun Push",ex:[
 {k:"tri",name:"Overhead tricep extension",sets:3,tgt:"3 x 10-12 @ 50 (55 once you get 12, 12, 12)",last:"50x8, 50x10, 50x8 (Dec 6)"}]},
 mon:{label:"Mon Pull",ex:[
 {k:"row1",name:"One-arm dumbbell row",sets:4,tgt:"4 x 8-10 each @ 40 (first time: find RPE 7)",last:"No history yet"},
-{k:"pull",name:"Pull-up or kneeling cable pulldown",sets:3,tgt:"3 x 8-12 @ bodyweight or 80",last:"No history yet"},
+{k:"pull",name:"Wide-grip lat pulldown",sets:3,tgt:"3 x 8-12 @ 100 (find RPE 7 on set 1, add weight when you hit 12, 12, 12)",last:"No history yet"},
 {k:"sap",name:"Straight-arm cable pulldown",sets:3,tgt:"3 x 10-12 @ 90 (check this station)",last:"70x10, 90x11, 100x4 (Nov 14)"},
 {k:"incrow",name:"Incline dumbbell row",sets:3,tgt:"3 x 8-10 each @ 35",last:"No history yet"},
 {k:"face",name:"Rope face pull",sets:3,tgt:"3 x 12-15 @ 30 to 40",last:"No history yet"},
