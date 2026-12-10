@@ -81,7 +81,7 @@ function render(){
  var day=S.day,plan=PLAN[day],tabs=document.getElementById("tabs");tabs.textContent="";
  ORDER.forEach(function(d){tabs.appendChild(h("button",{class:"tab"+(d===day?" on":""),text:PLAN[d].label,onclick:function(){S.day=d;render()}}))});
  var main=document.getElementById("main");main.textContent="";
- if(!plan){main.appendChild(h("div",{class:"sum",text:(dayOf(S.date)==="fri"?"Friday: easy run, 20-35 minutes. No lifting today.":(dayOf(S.date)==="tue"?"Tuesday":"Saturday")+": rest day. Easy walk if you like.")+" Pick a training day above to log one anyway."}));return}
+ if(!plan){main.appendChild(h("div",{class:"sum",text:Sched.restText(S.date)+" Pick a training day above to log one anyway."}));return}
  var total=0,done=0;plan.ex.forEach(function(ex){var l=logs[ensure(day,ex)];l.sets.forEach(function(s){total++;if(s.ok)done++})});
  main.appendChild(h("div",{class:"sum",text:plan.label+": "+done+" of "+total+" sets done"}));
  plan.ex.forEach(function(ex){
@@ -109,11 +109,11 @@ function render(){
  main.appendChild(h("div",{class:"credit",text:"Exercise images and instructions: free-exercise-db (public domain)."}));
 }
 function init(){load();var de=document.getElementById("date");de.value=S.date;
- de.addEventListener("change",function(){if(!de.value)return;S.date=de.value;var d=dayOf(S.date);S.day=PLAN[d]?d:null;render()});
+ de.addEventListener("change",function(){if(!de.value)return;S.date=de.value;S.day=Sched.planFor(S.date);render()});
  document.getElementById("copy").addEventListener("click",function(){var out=[];for(var id in logs){var l=logs[id];if(l.sets.some(function(s){return s.w||s.r}))out.push(id+": "+l.sets.filter(function(s){return s.w||s.r}).map(function(s){return(s.w||"?")+"x"+(s.r||"?")}).join(", ")+(l.note?" ("+l.note+")":""))}
   var txt=out.sort().join("\n"),st=document.getElementById("status");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){st.textContent="log copied"}).catch(function(){window.prompt?0:0;st.textContent="copy blocked: long-press to select";var ta=h("textarea",{class:"note",rows:"8"});ta.value=txt;document.getElementById("main").prepend(ta)})});
  var qd=(location.search.match(/[?&]date=(\d{4}-\d{2}-\d{2})/)||[])[1];if(qd){S.date=qd;de.value=qd}
- var d0=dayOf(S.date);S.day=PLAN[d0]?d0:null;save();render()}
+ S.day=Sched.planFor(S.date);save();render()}
 init();
 </script></body></html>

@@ -49,19 +49,20 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 </main>
 <script>
 var START=new Date(2026,11,6,0,0,0),WEEKS=15,TOTAL=WEEKS*7*86400000,END=new Date(START.getTime()+TOTAL);
-var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],PLANTXT={0:"Push",1:"Pull",2:"Rest day",3:"Upper heavy",4:"Shoulders and arms",5:"Easy run (no lifting)",6:"Rest day"};
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],PLANTXT={sun:"Push",mon:"Pull",wed:"Upper heavy",thu:"Shoulders and arms"};
 var now=new Date();
 var wk=Math.min(WEEKS,Math.max(1,Math.floor((now-START)/604800000)+1));
 document.getElementById("meta").textContent="Week "+wk+" of "+WEEKS+" · ends "+END.toLocaleDateString(undefined,{month:"short",day:"numeric"});
-var d=now.getDay();document.getElementById("today").textContent=DAYS[d]+": "+PLANTXT[d];
+var d=now.getDay();
 function pad(n){return(n<10?"0":"")+n}
-var TD=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
-var REQ={0:["bench","incdb","ohp","fly","lat","tri"],1:["row1","pull","sap","incrow","face","bay"],3:["incb","hrow","flatdb","sap","face","crunch"],4:["sohp","lat","rear","curl","ham","tri","kick"]};
+var TD=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate()),PK=Sched.planFor(TD);
+var TXT=PK?PLANTXT[PK]:(Sched.isRun(TD)?"Easy run (no lifting)":"Rest day");document.getElementById("today").textContent=DAYS[d]+": "+TXT;
+var REQ={sun:["bench","incdb","ohp","fly","lat","tri"],mon:["row1","pull","sap","incrow","face","bay"],wed:["incb","hrow","flatdb","sap","face","crunch"],thu:["sohp","lat","rear","curl","ham","tri","kick"]};
 var SEED={"2026-12-06_sun_bench":[["114","6"],["114","6"],["114","6"],["104","6"]],"2026-12-06_sun_incdb":[["45","7"],["45","6"],["45","7"]],"2026-12-06_sun_ohp":[["25","7"],["25","8"],["25","8"]],"2026-12-06_sun_fly":[["50","9"],["50","10"],["50","10"]],"2026-12-06_sun_lat":[["25","12"],["30","10"],["30","10"]],"2026-12-06_sun_tri":[["50","8"],["50","10"],["50","8"]]};
 var DK=["sun","mon","tue","wed","thu","fri","sat"],logs={};
 try{logs=JSON.parse(localStorage.getItem("workout-logs-v2")||"{}")}catch(e){}
 for(var sid in SEED){if(!logs[sid]){var sp=sid.split("_");logs[sid]={date:sp[0],day:sp[1],k:sp[2],sets:SEED[sid].map(function(x){return{w:x[0],r:x[1],ok:true}}),note:"",alt:false}}}
-function doneEx(k){var id=TD+"_"+DK[d]+"_"+k,l=logs[id];
+function doneEx(k){var id=TD+"_"+PK+"_"+k,l=logs[id];
  if(!l){return SEED[id]?true:false}
  var f=l.sets.filter(function(x){return x.w||x.r});return f.length>0&&f.every(function(x){return x.ok})}
 
@@ -71,7 +72,7 @@ function doneEx(k){var id=TD+"_"+DK[d]+"_"+k,l=logs[id];
  Object.keys(logs).forEach(function(id){var l=logs[id];if(!l||!l.date)return;var f=l.sets.filter(function(x){return x.w||x.r});
   if(f.length&&f.every(function(x){return x.ok})){(byDate[l.date]=byDate[l.date]||{})[l.k]=1}});
  var done=0,TOTALD=WEEKS*4;
- Object.keys(byDate).forEach(function(dt){var q=dt.split("-"),dd=new Date(+q[0],+q[1]-1,+q[2]),r=REQ[dd.getDay()];
+ Object.keys(byDate).forEach(function(dt){var q=dt.split("-"),dd=new Date(+q[0],+q[1]-1,+q[2]),r=REQ[Sched.planFor(dt)];
   if(r&&dd>=new Date(START.getFullYear(),START.getMonth(),START.getDate())&&r.every(function(k){return byDate[dt][k]}))done++});
  var p=Math.min(1,done/TOTALD),pc=Math.round(p*100);
  document.getElementById("pct").innerHTML=pc+"<small>%</small>";
@@ -79,11 +80,11 @@ function doneEx(k){var id=TD+"_"+DK[d]+"_"+k,l=logs[id];
  var sub=document.getElementById("meta");sub.textContent=sub.textContent+" · "+done+" of "+TOTALD+" workouts done";
  requestAnimationFrame(function(){requestAnimationFrame(function(){document.getElementById("fill").style.height=(done?Math.max(p*100,1.5):0)+"%"})});
 })();
-var req=REQ[d];
-if(req&&req.every(doneEx)){var b=document.getElementById("start");b.textContent="\u2713 Completed";b.className="start done";document.getElementById("today").textContent=DAYS[d]+": "+PLANTXT[d]+" done. Tap to see today's work."}
+var req=REQ[PK];
+if(req&&req.every(doneEx)){var b=document.getElementById("start");b.textContent="\u2713 Completed";b.className="start done";document.getElementById("today").textContent=DAYS[d]+": "+TXT+" done. Tap to see today's work."}
 (function(){
- var box=document.getElementById("prev"),day=DK[d],pl=PLAN[day];
- if(!pl){box.innerHTML="";var h=document.createElement("h2");h.textContent="Today";box.appendChild(h);var p=document.createElement("p");p.textContent=d===5?"Easy run, 20 to 35 minutes. No lifting.":"Rest day. An easy walk is fine.";box.appendChild(p);return}
+ var box=document.getElementById("prev"),day=PK,pl=PK&&PLAN[PK];
+ if(!pl){box.innerHTML="";var h=document.createElement("h2");h.textContent="Today";box.appendChild(h);var p=document.createElement("p");p.textContent=Sched.restText(TD).replace(/^[A-Za-z]+: /,"").replace(/^./,function(c){return c.toUpperCase()});box.appendChild(p);return}
  var h2=document.createElement("h2");h2.textContent="Today's plan";box.appendChild(h2);
  pl.ex.forEach(function(ex){
   var rg=Lib.rangeOf(ex.tgt),sg=Lib.suggest(ex.tgt,ex.k,logs,TD),id=TD+"_"+day+"_"+ex.k;

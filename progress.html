@@ -101,8 +101,8 @@ svg{width:100%;height:auto;display:block;color:var(--ink)}
 <script>
 var START="2026-12-06",WEEKS=15,KEY="workout-logs-v2",BKEY="body-log-v1";
 var NAMES={bench:"Bench press (guided barbell)",flatdb:"Flat dumbbell press",incdb:"Incline dumbbell press",ohp:"Dumbbell overhead press",sohp:"Dumbbell overhead press (seated)",fly:"Cable chest fly",lat:"Cable lateral raise",tri:"Overhead tricep extension",row1:"One-arm dumbbell row",hrow:"Heavy one-arm dumbbell row",pull:"Wide-grip lat pulldown",sap:"Straight-arm pulldown",incrow:"Incline dumbbell row",face:"Rope face pull",bay:"Bayesian curl",rdl:"Romanian deadlift",hip:"Barbell hip thrust",calf:"Standing calf raise",gob:"Goblet squat",crunch:"Cable crunch",incb:"Incline bench press (guided barbell)",rear:"Rear-delt fly",curl:"Cable curl",ham:"Hammer curl",kick:"Tricep kickback"};
-var DAYNAME={sun:"Push",mon:"Pull",tue:"Rest",wed:"Upper",thu:"Arms",fri:"Run",sat:"Rest"};
-var DAYFULL={sun:"Push",mon:"Pull",tue:"Rest day",wed:"Upper heavy",thu:"Shoulders and arms",fri:"Easy run",sat:"Rest day"};
+var DAYNAME={sun:"Push",mon:"Pull",wed:"Upper",thu:"Arms",run:"Run",rest:"Rest"};
+var DAYFULL={sun:"Push",mon:"Pull",wed:"Upper heavy",thu:"Shoulders and arms",run:"Easy run",rest:"Rest day"};
 var REQ={sun:["bench","incdb","ohp","fly","lat","tri"],mon:["row1","pull","sap","incrow","face","bay"],wed:["incb","hrow","flatdb","sap","face","crunch"],thu:["sohp","lat","rear","curl","ham","tri","kick"]};
 var SEED={"2026-12-06_sun_bench":[["114","6"],["114","6"],["114","6"],["104","6"]],"2026-12-06_sun_incdb":[["45","7"],["45","6"],["45","7"]],"2026-12-06_sun_ohp":[["25","7"],["25","8"],["25","8"]],"2026-12-06_sun_fly":[["50","9"],["50","10"],["50","10"]],"2026-12-06_sun_lat":[["25","12"],["30","10"],["30","10"]],"2026-12-06_sun_tri":[["50","8"],["50","10"],["50","8"]]};
 var PRS={};
@@ -110,7 +110,7 @@ var DOWK=["sun","mon","tue","wed","thu","fri","sat"],logs={},body=[],byDate={},m
 function pad(n){return(n<10?"0":"")+n}
 function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
-function dayKey(s){return DOWK[pd(s).getDay()]}
+function dayKey(s){return Sched.planFor(s)||(Sched.isRun(s)?"run":"rest")}
 function dayDiff(a,b){return Math.round((pd(a)-pd(b))/86400000)}
 var TODAY=ds(new Date());
 function el(t,a,txt){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
@@ -135,7 +135,7 @@ function summary(){
  [[done.length+"/"+pl.length,"workouts"],[streak,"streak"],[weekDone+"/4","this week"],["W"+wk,"of "+WEEKS]].forEach(function(x){var e=el("div",{class:"chip"});e.appendChild(el("b",null,String(x[0])));e.appendChild(el("span",null,x[1]));c.appendChild(e)});
  var w=document.getElementById("weeks");w.textContent="";
  for(var k=0;k<WEEKS;k++){var col=el("div",{class:"wk"+(k+1===wk?" cur":"")});col.appendChild(el("em",null,String(k+1)));
-  for(var j=0;j<5;j++){var d=ds(addDays(pd(START),k*7+j)),i=el("i");if(!REQ[dayKey(d)])continue;if(isComplete(d))i.className="on";col.appendChild(i)}w.appendChild(col)}
+  for(var j=0;j<7;j++){var d=ds(addDays(pd(START),k*7+j)),i=el("i");if(!REQ[dayKey(d)])continue;if(isComplete(d))i.className="on";col.appendChild(i)}w.appendChild(col)}
  document.getElementById("wkl").textContent="Ends "+addDays(pd(START),WEEKS*7).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})+". Each block is a training day."}
 function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
 /* calendar */
