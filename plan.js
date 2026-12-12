@@ -4,7 +4,7 @@ sun:{label:"Push",ex:[
 {k:"incdb",name:"Incline dumbbell press",sets:3,tgt:"3 x 8-10 @ 45 each",last:"45x7, 45x6, 45x7 (Dec 6)"},
 {k:"ohp",name:"Dumbbell overhead press",sets:3,tgt:"3 x 6-8 @ 25 each (30 once you get 8, 8, 8)",last:"25x7, 25x8, 25x8 (Dec 6)"},
 {k:"fly",name:"Cable chest fly",sets:3,tgt:"3 x 10-12 @ 50 per side (55 once you get 12, 12, 12)",last:"50x9, 50x10, 50x10 (Dec 6)"},
-{k:"lat",name:"Cable lateral raise",sets:3,tgt:"3 x 10-12 @ 30",last:"25x12, 30x10, 30x10 (Dec 6)"},
+{k:"lat",name:"Cable lateral raise",sets:3,tgt:"3 x 10-12 @ 30",last:"25x12, 30x10, 30x10 (Dec 6)",alt:{k:"dblat",name:"Dumbbell lateral raise (swap)",tgt:"3 x 12-15 @ 15 each"}},
 {k:"tri",name:"Overhead tricep extension",sets:3,tgt:"3 x 10-12 @ 50 (55 once you get 12, 12, 12)",last:"50x8, 50x10, 50x8 (Dec 6)"}]},
 mon:{label:"Pull",ex:[
 {k:"row1",name:"One-arm dumbbell row",sets:4,tgt:"4 x 8-10 each @ 40 (first time: find RPE 7)",last:"No history yet"},
@@ -22,7 +22,7 @@ wed:{label:"Upper Heavy",ex:[
 {k:"crunch",name:"Cable crunch",sets:3,tgt:"3 x 10-15 @ RPE 8 (log the weight)",last:"Weight not logged"}]},
 thu:{label:"Shoulders Arms",ex:[
 {k:"sohp",name:"Dumbbell overhead press (seated)",sets:3,tgt:"3 x 8-10 each @ 25 (30 once you get 8, 8, 8)",last:"25x7, 25x8, 25x8 (Dec 6)"},
-{k:"lat",name:"Cable lateral raise",sets:4,tgt:"4 x 12-15 @ 30",last:"25x12, 30x10, 30x10 (Dec 6)"},
+{k:"lat",name:"Cable lateral raise",sets:4,tgt:"4 x 12-15 @ 30",last:"25x12, 30x10, 30x10 (Dec 6)",alt:{k:"dblat",name:"Dumbbell lateral raise (swap)",tgt:"4 x 12-15 @ 15 each"}},
 {k:"rear",name:"Rear-delt fly",sets:3,tgt:"3 x 12-15 @ RPE 8",last:"No history yet"},
 {k:"curl",name:"Cable curl",sets:3,tgt:"3 x 10-12 @ 20",last:"No history yet"},
 {k:"ham",name:"Hammer curl",sets:2,tgt:"2 x 10-12 @ RPE 8",last:"No history yet"},

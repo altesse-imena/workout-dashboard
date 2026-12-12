@@ -3,6 +3,11 @@ var Lib = (function () {
   var BAR = 14, PLATES = [45, 25, 10, 5, 2.5];
   var LEGS = { rdl: 1, hip: 1, calf: 1, gob: 1 };
 
+  var ALTK = null;
+  function keyOf(l) {
+    if (!ALTK) { ALTK = {}; if (typeof PLAN !== "undefined") Object.keys(PLAN).forEach(function (d) { PLAN[d].ex.forEach(function (e) { if (e.alt) ALTK[e.k] = e.alt.k; }); }); }
+    return l.alt && ALTK[l.k] ? ALTK[l.k] : l.k;
+  }
   function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
   function filled(l) { return (l.sets || []).filter(function (s) { return s.w || s.r; }); }
 
@@ -18,7 +23,7 @@ var Lib = (function () {
     var out = [];
     Object.keys(logs).forEach(function (id) {
       var l = logs[id];
-      if (l.k !== k || (before && l.date >= before)) return;
+      if (keyOf(l) !== k || (before && l.date >= before)) return;
       var f = filled(l); if (f.length) out.push({ date: l.date, sets: f });
     });
     return out.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -58,7 +63,7 @@ var Lib = (function () {
   // A PR is a session top set that beats every earlier session of that exercise (the first session is the baseline).
   function prs(logs) {
     var byDate = {}, keys = {};
-    Object.keys(logs).forEach(function (id) { keys[logs[id].k] = 1; });
+    Object.keys(logs).forEach(function (id) { keys[keyOf(logs[id])] = 1; });
     Object.keys(keys).forEach(function (k) {
       var best = null;
       sessionsOf(logs, k).forEach(function (s) {
@@ -96,6 +101,6 @@ var Lib = (function () {
     return out;
   }
 
-  return { rangeOf: rangeOf, sessionsOf: sessionsOf, suggest: suggest, suggestFromSets: suggestFromSets, prs: prs, topSet: topSet,
+  return { keyOf: keyOf, rangeOf: rangeOf, sessionsOf: sessionsOf, suggest: suggest, suggestFromSets: suggestFromSets, prs: prs, topSet: topSet,
            plateText: plateText, warmups: warmups, perSide: perSide, BAR: BAR, filled: filled, num: num };
 })();
